@@ -1,0 +1,29 @@
+# create your drupal and postgres config here, based off the last assignment
+version: '2'
+
+services:
+
+  mysqldb:
+    #mysql latest version 8 has different auth not compatible with phpmyadmin
+    #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
+    image: mysql:5.7
+    container_name: mysqldb
+    ports:
+      - "3306:3306"
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
+    volumes:
+      # - $(pwd)/mysql-datadir:/var/lib/mysql
+      - /Users/anthonyaraneta/Projects/Docker/mysql-datadir:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    environment:
+     - PMA_ARBITRARY=1
+    restart: always
+    ports:
+     - 8080:80
+    # volumes:
+    #  - /sessions
