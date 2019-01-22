@@ -37,7 +37,10 @@ RUN cd ~ \
     && curl -sS https://getcomposer.org/installer -o composer-setup.php \
     && php composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
-## cleanup of files from setup
+#install mysql drivers
+RUN apt-get install -y php5.6-mysql php7.0-mysql php7.2-mysql
+
+# cleanup of files from setup
 RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN a2enmod rewrite
 
