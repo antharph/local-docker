@@ -22,6 +22,17 @@ RUN apt-get install -y software-properties-common \
     && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
     && a2enconf servername 
 
+#set cli php and apache version
+RUN update-alternatives --set php /usr/bin/php7.0 \
+    && a2dismod php5.6 \
+    && a2enmod php7.0
+
+#install composer
+RUN apt-get install -y curl php-cli php-mbstring git unzip
+RUN cd ~ \
+    && curl -sS https://getcomposer.org/installer -o composer-setup.php \
+    && php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+
 ## cleanup of files from setup
 RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 

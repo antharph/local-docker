@@ -27,3 +27,13 @@ services:
      - 8080:80
     # volumes:
     #  - /sessions
+
+  phpwebserver:
+    image: apache-webserver
+    build: .
+    container_name: php-webserver
+    restart: always
+    ports:
+     - 80:80
+    volumes:
+      - /Users/anthonyaraneta/Projects/Docker/apache-www:/var/www
