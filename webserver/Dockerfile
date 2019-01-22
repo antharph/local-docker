@@ -22,6 +22,10 @@ RUN apt-get install -y software-properties-common \
     && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
     && a2enconf servername 
 
+#laravel requirements
+RUN apt-get install -y php-gd php-xml php5.6-mbstring php7.0-mbstring php7.2-mbstring \
+    php5.6-dom php7.0-dom php7.2-dom
+
 #set cli php and apache version
 RUN update-alternatives --set php /usr/bin/php7.0 \
     && a2dismod php5.6 \
@@ -35,6 +39,7 @@ RUN cd ~ \
 
 ## cleanup of files from setup
 RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+RUN a2enmod rewrite
 
 EXPOSE 80 443
 
