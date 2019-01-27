@@ -1,4 +1,4 @@
-FROM antharph/php-webserver
+FROM antharph/apache-ubuntu
 COPY apache-conf/laravel.conf /etc/apache2/sites-available
 RUN a2ensite laravel
 
