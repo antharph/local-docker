@@ -29,10 +29,10 @@ services:
     # volumes:
     #  - /sessions
 
-  phpwebserver:
-    image: apache-webserver
+  php7.0-webserver:
+    image: php7.0-webserver
     build: .
-    container_name: php-webserver
+    container_name: php7.0-webserver
     restart: always
     ports:
      - 80:80
