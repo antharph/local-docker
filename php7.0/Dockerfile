@@ -1,8 +1,20 @@
-FROM apache-ubuntu
+FROM antharph/apache-ubuntu
 COPY *.conf /etc/apache2/sites-available/
+RUN mkdir /etc/apache2/ssl.key && mkdir /etc/apache2/ssl.crt
+COPY ssl/ssl.crt/* /etc/apache2/ssl.crt/
+COPY ssl/ssl.key/* /etc/apache2/ssl.key/
+RUN chown -R root:ssl-cert /etc/apache2/ssl.key
+RUN chmod 710 /etc/apache2/ssl.key
+RUN chmod 640 /etc/apache2/ssl.key/* && chown root:ssl-cert /etc/apache2/ssl.key/*
 WORKDIR /var/www
-RUN a2ensite *.conf && a2dissite default-ssl 
-
+RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl 
+RUN apt-get update
+RUN apt-get install -y wget php7.0-gd
+RUN apt-get install -y fonts-liberation libappindicator3-1 libasound2 libatk-bridge2.0-0 libatk1.0-0 libatspi2.0-0 \
+	libcairo2 libcups2 libgdk-pixbuf2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+	libx11-xcb1 libxcomposite1 libxcursor1 libxdamage1 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6 xdg-utils
+RUN wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+	&& dpkg -i google-chrome-stable_current_amd64.deb \
 #default php version is 7.0
 # Based on:
 # Ubuntu 18.04.1 LTS

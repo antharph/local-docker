@@ -31,12 +31,13 @@ services:
     #  - /sessions
 
   php7.0-webserver:
-    # image: php7.0-webserver
+    image: php7.0-webserver
     build: d:/Docker/docker-lamp-stack/php7.0/
     container_name: php7.0-webserver
     restart: always
     ports:
      - 80:80
+     - 443:443
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www
 
@@ -47,5 +48,6 @@ services:
     restart: always
     ports:
      - 8081:80
+     - 8082:443
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www

@@ -1,11 +1,23 @@
 FROM antharph/apache-ubuntu
 COPY *.conf /etc/apache2/sites-available/
+RUN mkdir /etc/apache2/ssl.key && mkdir /etc/apache2/ssl.crt
+COPY ssl/ssl.crt/* /etc/apache2/ssl.crt/
+COPY ssl/ssl.key/* /etc/apache2/ssl.key/
+RUN chown -R root:ssl-cert /etc/apache2/ssl.key
+RUN chmod 710 /etc/apache2/ssl.key
+RUN chmod 640 /etc/apache2/ssl.key/* && chown root:ssl-cert /etc/apache2/ssl.key/*
 WORKDIR /var/www
-RUN a2ensite *.conf && a2dissite default-ssl \
+#RUN add-apt-repository -y ppa:certbot/certbot \ 
+    #&& apt-get install -y python-certbot-apache \
+    #&& certbot -n --agree-tos --email antharph@yahoo.com --apache -d api-local.eyeqadvantage.org
+RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
     && update-alternatives --set php /usr/bin/php7.2 \
     && a2dismod php7.0 \
-    && a2enmod php7.2 \
-    && /etc/init.d/apache2 reload
+    && a2enmod php7.2
+    # && sed -i 's/supervised no/supervised systemd/g' /etc/redis/redis.conf
+    # && /etc/init.d/apache2 reload
+RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
+RUN apt-get install -y nodejs
 
 #default php version is 7.0
 # Based on:
