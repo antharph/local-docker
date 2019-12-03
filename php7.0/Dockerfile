@@ -15,10 +15,11 @@ RUN apt-get install -y fonts-liberation libappindicator3-1 libasound2 libatk-bri
 	libx11-xcb1 libxcomposite1 libxcursor1 libxdamage1 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6 xdg-utils
 RUN wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
 	&& dpkg -i google-chrome-stable_current_amd64.deb 
+RUN apt-get update
 RUN apt-get install -y php-pear php7.0-dev
 RUN pecl install -f xdebug
 RUN echo "[XDebug]" >> /etc/php/7.0/apache2/php.ini
-RUN echo $(find /usr/lib/php -name xdebug.so) >> /etc/php/7.0/apache2/php.ini
+RUN echo "zend_extension="+$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_enable = 1" >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_autostart= on" >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_host = host.docker.internal" >> /etc/php/7.0/apache2/php.ini
