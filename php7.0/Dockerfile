@@ -8,6 +8,8 @@ RUN chmod 710 /etc/apache2/ssl.key
 RUN chmod 640 /etc/apache2/ssl.key/* && chown root:ssl-cert /etc/apache2/ssl.key/*
 WORKDIR /var/www
 RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl 
+RUN apt-get install -y software-properties-common
+RUN add-apt-repository -y ppa:ondrej/php
 RUN apt-get update
 RUN apt-get install -y wget php7.0-gd
 RUN apt-get install -y fonts-liberation libappindicator3-1 libasound2 libatk-bridge2.0-0 libatk1.0-0 libatspi2.0-0 \
@@ -15,14 +17,17 @@ RUN apt-get install -y fonts-liberation libappindicator3-1 libasound2 libatk-bri
 	libx11-xcb1 libxcomposite1 libxcursor1 libxdamage1 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6 xdg-utils
 RUN wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
 	&& dpkg -i google-chrome-stable_current_amd64.deb 
-RUN apt-get update
-RUN apt-get install -y php-pear php7.0-dev
+
+RUN apt-get install -y --fix-missing php7.0-dev
+RUN apt-get install -y php-pear
 RUN pecl install -f xdebug
 RUN echo "[XDebug]" >> /etc/php/7.0/apache2/php.ini
-RUN echo "zend_extension="+$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.0/apache2/php.ini
+RUN echo "zend_extension="$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_enable = 1" >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_autostart= on" >> /etc/php/7.0/apache2/php.ini
 RUN echo "xdebug.remote_host = host.docker.internal" >> /etc/php/7.0/apache2/php.ini
+RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.0/apache2/php.ini
+RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.2/apache2/php.ini
 #default php version is 7.0
 # Based on:
 # Ubuntu 18.04.1 LTS
