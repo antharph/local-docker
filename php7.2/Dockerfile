@@ -17,10 +17,7 @@ RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
     # && sed -i 's/supervised no/supervised systemd/g' /etc/redis/redis.conf
     # && /etc/init.d/apache2 reload
 RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
-RUN apt-get install -y nodejs supervisor
-COPY supervisor/laravel-worker.conf /etc/supervisor/conf.d/
-RUN touch /var/www/laravel-worker.log
-RUN service supervisor start && supervisorctl start laravel-worker:*
+RUN apt-get install -y nodejs 
 
 #default php version is 7.0
 # Based on:

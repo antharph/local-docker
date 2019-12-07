@@ -51,3 +51,12 @@ services:
      - 8082:443
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www
+
+    api-supervisor:
+      image: api-supervisor
+      build: api-supervisor/
+      container_name: api-supervisor
+      restart: always
+      #privileged: true    
+      volumes:
+        - d:/Docker/docker-lamp-stack/apache-www:/var/www
