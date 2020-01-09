@@ -18,7 +18,9 @@ RUN apt-get install -y fonts-liberation libappindicator3-1 libasound2 libatk-bri
 RUN wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
 	&& dpkg -i google-chrome-stable_current_amd64.deb 
 
-RUN apt-get install -y --fix-missing php7.0-dev
+# RUN apt-get install -y --fix-missing php7.0-dev
+RUN apt-get update
+RUN apt-get install -y --fix-missing php-dev
 RUN apt-get install -y php-pear
 RUN pecl install -f xdebug
 RUN echo "[XDebug]" >> /etc/php/7.0/apache2/php.ini

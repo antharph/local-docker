@@ -19,6 +19,18 @@ RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
 RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
 RUN apt-get install -y nodejs 
 
+RUN apt-get update
+RUN apt-get install -y --fix-missing php-dev
+RUN apt-get install -y php-pear
+RUN pecl install -f xdebug
+RUN echo "[XDebug]" >> /etc/php/7.2/apache2/php.ini
+RUN echo "zend_extension="$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.2/apache2/php.ini
+RUN echo "xdebug.remote_enable = 1" >> /etc/php/7.2/apache2/php.ini
+RUN echo "xdebug.remote_autostart= on" >> /etc/php/7.2/apache2/php.ini
+RUN echo "xdebug.remote_host = host.docker.internal" >> /etc/php/7.2/apache2/php.ini
+RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.2/apache2/php.ini
+RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.2/apache2/php.ini
+
 #default php version is 7.0
 # Based on:
 # Ubuntu 18.04.1 LTS
