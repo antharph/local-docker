@@ -10,8 +10,13 @@ WORKDIR /var/www
 #RUN add-apt-repository -y ppa:certbot/certbot \ 
     #&& apt-get install -y python-certbot-apache \
     #&& certbot -n --agree-tos --email antharph@yahoo.com --apache -d api-local.eyeqadvantage.org
+RUN apt-get update
+RUN apt-get install -y --fix-missing --ignore-missing php-all-dev
+
 RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
     && update-alternatives --set php /usr/bin/php7.2 \
+    && update-alternatives --set php-config /usr/bin/php-config7.2 \
+    && update-alternatives --set phpize /usr/bin/phpize7.2 \
     && a2dismod php7.0 \
     && a2enmod php7.2
     # && sed -i 's/supervised no/supervised systemd/g' /etc/redis/redis.conf
@@ -19,8 +24,6 @@ RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
 RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
 RUN apt-get install -y nodejs 
 
-RUN apt-get update
-RUN apt-get install -y --fix-missing php-dev
 RUN apt-get install -y php-pear
 RUN pecl install -f xdebug
 RUN echo "[XDebug]" >> /etc/php/7.2/apache2/php.ini
@@ -30,6 +33,23 @@ RUN echo "xdebug.remote_autostart= on" >> /etc/php/7.2/apache2/php.ini
 RUN echo "xdebug.remote_host = host.docker.internal" >> /etc/php/7.2/apache2/php.ini
 RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.2/apache2/php.ini
 RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.2/apache2/php.ini
+
+# php vscode configuration
+# {
+#             "name": "Listen for XDebug",
+#             "type": "php",
+#             "request": "launch",
+#             "port": 9000,
+#             "pathMappings": {
+#                 "/var/www/api": "${workspaceFolder}"
+#             },
+#             "xdebugSettings": {
+#                 "max_data": 65535,
+#                 "show_hidden": 1,
+#                 "max_children": 100,
+#                 "max_depth": 5
+#             },
+#         },
 
 #default php version is 7.0
 # Based on:
