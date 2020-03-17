@@ -23,7 +23,10 @@ services:
     image: phpmyadmin/phpmyadmin
     container_name: phpmyadmin
     environment:
-     - PMA_ARBITRARY=1
+      - PMA_ARBITRARY=1
+      - PMA_HOST=mysqldb
+      - PMA_USER=root
+      - PMA_PASSWORD=DEwPVNL4Dn
     restart: always
     ports:
      - 8080:80
@@ -37,7 +40,7 @@ services:
     restart: always
     ports:
      - 80:80
-     - 443:443
+     #- 443:443
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www
 
@@ -48,7 +51,7 @@ services:
     restart: always
     ports:
      - 8081:80
-     - 8082:443
+     #- 8082:443
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www
 
@@ -58,5 +61,16 @@ services:
     container_name: api-supervisor
     restart: always
     #privileged: true    
+    volumes:
+      - d:/Docker/docker-lamp-stack/apache-www:/var/www
+
+  infinitemind:
+    image: infinitemind
+    build: php5.6/
+    container_name: infinitemind
+    restart: always
+    #privileged: true  
+    ports:
+      - 8083:80
     volumes:
       - d:/Docker/docker-lamp-stack/apache-www:/var/www
