@@ -3,11 +3,11 @@ version: '2'
 
 services:
 
-  mysqldb:
+  codev_mysqldb:
     #mysql latest version 8 has different auth not compatible with phpmyadmin
     #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
     image: mysql:5.7
-    container_name: mysqldb
+    container_name: codev_mysqldb
     ports:
       - "3306:3306"
     restart: always
@@ -15,16 +15,18 @@ services:
       MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
     volumes:
       # - $(pwd)/mysql-datadir:/var/lib/mysql
-      - d:/Docker/docker-lamp-stack/mysql-datadir:/var/lib/mysql
+      # - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/mysql-datadir:/var/lib/mysql
+      - /mnt/sda1/var/lib/docker/volumes/codev_mysqldb/_data:/var/lib/mysql
       # copy first mysqld.cnf from the server and put it your local directory
-      - d:/Docker/docker-lamp-stack/mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
-  phpmyadmin:
+  codev_phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: phpmyadmin
+    container_name: codev_phpmyadmin
     environment:
       - PMA_ARBITRARY=1
-      - PMA_HOST=mysqldb
+      - PMA_HOST=codev_mysqldb
       - PMA_USER=root
       - PMA_PASSWORD=DEwPVNL4Dn
     restart: always
@@ -33,44 +35,55 @@ services:
     # volumes:
     #  - /sessions
 
-  php7.0-webserver:
-    image: php7.0-webserver
-    build: d:/Docker/docker-lamp-stack/php7.0/
-    container_name: php7.0-webserver
+  codev_php7.0-webserver:
+    image: codev_php7.0-webserver
+    build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.0/
+    container_name: codev_php7.0-webserver
     restart: always
     ports:
      - 80:80
      #- 443:443
     volumes:
-      - d:/Docker/docker-lamp-stack/apache-www:/var/www
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
-  php7.2-webserver:
-    image: php7.2-webserver
-    build: d:/Docker/docker-lamp-stack/php7.2/
-    container_name: php7.2-webserver
+  # codev_php7.2-webserver:
+  #   image: codev_php7.2-webserver
+  #   build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.2/
+  #   container_name: codev_php7.2-webserver
+  #   restart: always
+  #   ports:
+  #    - 8081:80
+  #    #- 8082:443
+  #   volumes:
+  #     - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+
+  codev_php7.4-webserver:
+    image: codev_php7.4-webserver
+    build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.4/
+    container_name: codev_php7.4-webserver
     restart: always
     ports:
      - 8081:80
      #- 8082:443
     volumes:
-      - d:/Docker/docker-lamp-stack/apache-www:/var/www
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
-  api-supervisor:
-    image: api-supervisor
+  codev_api-supervisor:
+    image: codev_api-supervisor
     build: api-supervisor/
-    container_name: api-supervisor
+    container_name: codev_api-supervisor
     restart: always
     #privileged: true    
     volumes:
-      - d:/Docker/docker-lamp-stack/apache-www:/var/www
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
-  infinitemind:
-    image: infinitemind
+  codev_infinitemind:
+    image: codev_infinitemind
     build: php5.6/
-    container_name: infinitemind
+    container_name: codev_infinitemind
     restart: always
     #privileged: true  
     ports:
       - 8083:80
     volumes:
-      - d:/Docker/docker-lamp-stack/apache-www:/var/www
+      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www

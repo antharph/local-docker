@@ -24,6 +24,7 @@ RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/5.6/apache2/php.in
 RUN sed -i "s/^upload_max_filesize.*/upload_max_filesize = 10M/g" /etc/php/5.6/apache2/php.ini
 
 RUN a2enmod ssl rewrite headers 
+RUN apt-get install -y php5.6-mcrypt php5.6-xml
 
 EXPOSE 80 443
 

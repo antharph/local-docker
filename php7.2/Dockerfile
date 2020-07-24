@@ -24,7 +24,7 @@ RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
 RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
 RUN apt-get install -y nodejs 
 
-RUN apt-get install -y php-pear
+RUN apt-get install -y php-pear php7.2-curl
 RUN pecl install -f xdebug
 RUN echo "[XDebug]" >> /etc/php/7.2/apache2/php.ini
 RUN echo "zend_extension="$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.2/apache2/php.ini
