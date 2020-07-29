@@ -1,4 +1,4 @@
-FROM codev_php7.2-webserver
+FROM codev_php7.4-webserver
 # COPY api /var/www/api
 COPY supervisor/*.conf /etc/supervisor/conf.d/
 RUN apt-get install -y supervisor

@@ -29,6 +29,19 @@ RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
 RUN apt-get install -y nodejs 
 
 RUN apt-get install -y php-pear php7.4-curl
+
+RUN curl -o /etc/php/php_browscap.ini http://browscap.org/stream?q=PHP_BrowsCapINI
+RUN echo "browscap = /etc/php/php_browscap.ini" >> /etc/php/7.4/apache2/php.ini
+
+RUN composer self-update && composer global require laravel/envoy && composer global update
+RUN echo 'export PATH="$PATH:/root/.composer/vendor/bin"' >> /root/.bashrc
+
+COPY ssh/* /root/.ssh/
+RUN chown -R root:root /root/.ssh
+RUN chmod 600 /root/.ssh/id_rsa
+RUN chmod 644 /root/.ssh/id_rsa.pub
+RUN ssh-keyscan github.com >> ~/.ssh/known_hosts
+
 # RUN pecl install -f xdebug
 # RUN echo "[XDebug]" >> /etc/php/7.4/apache2/php.ini
 # RUN echo "zend_extension="$(find /usr/lib/php -name xdebug.so) >> /etc/php/7.4/apache2/php.ini
