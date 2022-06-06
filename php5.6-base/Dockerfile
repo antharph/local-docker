@@ -10,7 +10,7 @@ RUN apt-get install -y tzdata apt-utils
 RUN apt-get install -y lsb-core iputils-ping software-properties-common
 RUN add-apt-repository -y ppa:ondrej/php
 RUN apt-get update
-RUN apt-get install -y php5.6 apache2 libapache2-mod-php php5.6-mysql mysql-client vim wget php-cli php-zip unzip
+RUN apt-get install -y php5.6 apache2 libapache2-mod-php php5.6-mysql mysql-client vim wget php-cli php-zip unzip php5.6-curl php5.6-mbstring
 RUN update-alternatives --set php /usr/bin/php5.6
 RUN apt-get install -y curl php-cli php-mbstring git unzip
 RUN cd ~ \

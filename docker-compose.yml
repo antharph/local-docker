@@ -3,23 +3,41 @@ version: '2'
 
 services:
 
+#  codev_mysqldb:
+#    #mysql latest version 8 has different auth not compatible with phpmyadmin
+#    #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
+#    image: mysql:5.7
+#    container_name: codev_mysqldb
+#    ports:
+#      - "3306:3306"
+#    restart: always
+#    environment:
+#      MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
+#    volumes:
+#      # - $(pwd)/mysql-datadir:/var/lib/mysql
+#      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/mysql-datadir:/var/lib/mysql
+#      # copy first mysqld.cnf from the server and put it your local directory
+#      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
+#      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+
   codev_mysqldb:
-    #mysql latest version 8 has different auth not compatible with phpmyadmin
-    #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
-    image: mysql:5.7
+    image: mysql:8
     container_name: codev_mysqldb
+    # restart: on-failure
     ports:
-      - "3306:3306"
-    restart: always
+      - 3306:3306
     environment:
       MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
     volumes:
-      # - $(pwd)/mysql-datadir:/var/lib/mysql
-      # - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/mysql-datadir:/var/lib/mysql
-      - /mnt/sda1/var/lib/docker/volumes/codev_mysqldb/_data:/var/lib/mysql
-      # copy first mysqld.cnf from the server and put it your local directory
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      # Dump files for initiating tables
+      - ./mysql-datadir:/var/lib/mysql
+      - ./mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
+      - ./apache-www:/var/www
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10k"
+        max-file: "10"
 
   codev_phpmyadmin:
     image: phpmyadmin/phpmyadmin
@@ -32,41 +50,41 @@ services:
     restart: always
     ports:
      - 8080:80
+    depends_on:
+      - codev_mysqldb
     # volumes:
     #  - /sessions
 
   codev_php7.0-webserver:
     image: codev_php7.0-webserver
-    build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.0/
+    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php7.0/
     container_name: codev_php7.0-webserver
     restart: always
     ports:
      - 80:80
-     #- 443:443
     volumes:
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
-
-  # codev_php7.2-webserver:
-  #   image: codev_php7.2-webserver
-  #   build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.2/
-  #   container_name: codev_php7.2-webserver
-  #   restart: always
-  #   ports:
-  #    - 8081:80
-  #    #- 8082:443
-  #   volumes:
-  #     - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
   codev_php7.4-webserver:
     image: codev_php7.4-webserver
-    build: /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/php7.4/
+    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php7.4/
     container_name: codev_php7.4-webserver
     restart: always
     ports:
      - 8081:80
      #- 8082:443
     volumes:
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+
+  codev_php8.0-webserver:
+    image: codev_php8.0-webserver
+    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php8.0/
+    container_name: codev_php8.0-webserver
+    restart: always
+    ports:
+      - 8082:80
+    volumes:
+      - ./apache-www:/var/www
 
   codev_api-supervisor:
     image: codev_api-supervisor
@@ -75,15 +93,76 @@ services:
     restart: always
     #privileged: true    
     volumes:
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      - ./apache-www:/var/www
 
-  codev_infinitemind:
-    image: codev_infinitemind
-    build: php5.6/
-    container_name: codev_infinitemind
-    restart: always
-    #privileged: true  
+  codev_elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.2.2
+    container_name: codev_elasticsearch
+    #restart: always
+    environment:
+      - xpack.security.enabled=false
+      - discovery.type=single-node
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     ports:
-      - 8083:80
+      - 9200:9200
     volumes:
-      - /DockerShared/CODEV/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      - ./volumes/elasticsearch/data:/usr/share/elasticsearch/data
+
+
+  #kibana requires atleast 4Gig memory
+  codev_kibana:
+    container_name: codev_kibana
+    image: docker.elastic.co/kibana/kibana:8.2.2
+    restart: always
+    environment:
+      - ELASTICSEARCH_HOSTS=http://codev_elasticsearch:9200
+    ports:
+      - 5601:5601
+    depends_on:
+      - codev_elasticsearch
+
+#  codev_logstash:
+#    image: codev_logstash
+#    build: logstash/
+#    container_name: codev_logstash
+#    #restart: always
+#    depends_on:
+#      - codev_mysqldb
+#      - codev_elasticsearch
+#    environment:
+#      - "xpack.security.enabled=false"
+#      - "XPACK_MONITORING_ENABLED=false"
+#    volumes:
+#      - ./volumes/logstash/pipeline/:/usr/share/logstash/pipeline/
+#      - ./volumes/logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml
+#      - ./volumes/logstash/config/queries/:/usr/share/logstash/config/queries/
+
+  codev_logstash:
+    image: codev_logstash
+    build: logstash/
+    container_name: codev_logstash
+    #restart: always
+    depends_on:
+      - codev_mysqldb
+      - codev_elasticsearch
+#    environment:
+#      - "xpack.security.enabled=false"
+#      - "XPACK_MONITORING_ENABLED=false"
+    volumes:
+      - ./volumes/logstash/pipeline/:/usr/share/logstash/pipeline/
+      - ./volumes/logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml
+      - ./volumes/logstash/config/queries/:/usr/share/logstash/config/queries/
+
+  # codev_infinitemind:
+  #   image: codev_infinitemind
+  #   build: php5.6/
+  #   container_name: codev_infinitemind
+  #   restart: always
+  #   #privileged: true  
+  #   ports:
+  #     - 8083:80
+  #   volumes:
+  #     - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www

@@ -1,11 +1,4 @@
 FROM antharph/apache-ubuntu
-COPY *.conf /etc/apache2/sites-available/
-RUN mkdir /etc/apache2/ssl.key && mkdir /etc/apache2/ssl.crt
-COPY ssl/ssl.crt/* /etc/apache2/ssl.crt/
-COPY ssl/ssl.key/* /etc/apache2/ssl.key/
-RUN chown -R root:ssl-cert /etc/apache2/ssl.key
-RUN chmod 710 /etc/apache2/ssl.key
-RUN chmod 640 /etc/apache2/ssl.key/* && chown root:ssl-cert /etc/apache2/ssl.key/*
 WORKDIR /var/www
 #RUN add-apt-repository -y ppa:certbot/certbot \ 
     #&& apt-get install -y python-certbot-apache \
@@ -17,14 +10,6 @@ RUN apt-get update \
     && apt-get install -y php7.4 php7.4-gd php7.4-mysql
 RUN apt-get install -y php7.4-mbstring php7.4-dom php7.4-curl php7.4-bcmath
 
-RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
-    && update-alternatives --set php /usr/bin/php7.4 \
-    # && update-alternatives --set php-config /usr/bin/php-config7.4 \
-    # && update-alternatives --set phpize /usr/bin/phpize7.4 \
-    && a2dismod php7.0 \
-    && a2enmod php7.4
-    # && sed -i 's/supervised no/supervised systemd/g' /etc/redis/redis.conf
-    # && /etc/init.d/apache2 reload
 RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
 RUN apt-get install -y nodejs 
 
@@ -41,6 +26,7 @@ RUN chown -R root:root /root/.ssh
 RUN chmod 600 /root/.ssh/id_rsa
 RUN chmod 644 /root/.ssh/id_rsa.pub
 RUN ssh-keyscan github.com >> ~/.ssh/known_hosts
+RUN npm install --global cross-env
 
 # RUN pecl install -f xdebug
 # RUN echo "[XDebug]" >> /etc/php/7.4/apache2/php.ini
@@ -52,3 +38,21 @@ RUN ssh-keyscan github.com >> ~/.ssh/known_hosts
 # RUN sed -i "s/^memory_limit.*/memory_limit = 512M/g" /etc/php/7.4/apache2/php.ini
 # RUN curl -o /etc/php/php_browscap.ini http://browscap.org/stream?q=PHP_BrowsCapINI
 # RUN echo "browscap = /etc/php/php_browscap.ini" >> /etc/php/7.4/apache2/php.ini
+
+
+COPY *.conf /etc/apache2/sites-available/
+RUN mkdir /etc/apache2/ssl.key && mkdir /etc/apache2/ssl.crt
+COPY ssl/ssl.crt/* /etc/apache2/ssl.crt/
+COPY ssl/ssl.key/* /etc/apache2/ssl.key/
+RUN chown -R root:ssl-cert /etc/apache2/ssl.key
+RUN chmod 710 /etc/apache2/ssl.key
+RUN chmod 640 /etc/apache2/ssl.key/* && chown root:ssl-cert /etc/apache2/ssl.key/*
+
+RUN a2enmod ssl && a2ensite *.conf && a2dissite default-ssl \
+    && update-alternatives --set php /usr/bin/php7.4 \
+    # && update-alternatives --set php-config /usr/bin/php-config7.4 \
+    # && update-alternatives --set phpize /usr/bin/phpize7.4 \
+    && a2dismod php7.0 \
+    && a2enmod php7.4
+    # && sed -i 's/supervised no/supervised systemd/g' /etc/redis/redis.conf
+    # && /etc/init.d/apache2 reload
