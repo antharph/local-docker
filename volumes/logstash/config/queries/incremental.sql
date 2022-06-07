@@ -1,1 +1,1 @@
-SELECT *, UNIX_TIMESTAMP(modification_time) AS unix_ts_in_secs FROM es_table WHERE (UNIX_TIMESTAMP(modification_time) > :sql_last_value AND modification_time < NOW()) ORDER BY modification_time ASC
+SELECT est.*, UNIX_TIMESTAMP(modification_time) AS unix_ts_in_secs FROM es_table est WHERE UNIX_TIMESTAMP(modification_time) > :sql_last_value AND est.modification_time < NOW() ORDER BY est.modification_time ASC
