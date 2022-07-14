@@ -1,0 +1,1 @@
+SELECT u.*, UNIX_TIMESTAMP(u.updated_at) AS unix_ts_in_secs FROM users u WHERE UNIX_TIMESTAMP(u.updated_at) > :sql_last_value AND u.updated_at < NOW() ORDER BY u.updated_at ASC

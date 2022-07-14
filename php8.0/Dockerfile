@@ -22,4 +22,12 @@ RUN chmod 644 /root/.ssh/id_rsa.pub
 RUN ssh-keyscan github.com >> ~/.ssh/known_hosts
 RUN cd ~ && curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && unzip awscliv2.zip && ./aws/install
 ENV NODE_OPTIONS="--max_old_space_size=2048"
+#install filebeat into the web server instance
+#RUN apt-get update
+#RUN apt-get install -y wget
+#RUN apt-get install -y --fix-missing --reinstall systemd
+#filebeat for Opeansearch
+#RUN wget https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-oss-7.16.2-amd64.deb
+#RUN apt-get install -yf ./filebeat-oss-7.16.2-amd64.deb
+#RUN filebeat modules enable apache
 WORKDIR /var/www

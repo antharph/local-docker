@@ -2,3 +2,4 @@ mysql-datadir/*
 !mysql-datadir/.gitignore
 apache-www/*
 !apache-www/.gitignore
+volumes/log/*

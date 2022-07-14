@@ -1,0 +1,1 @@
+SELECT s.*, UNIX_TIMESTAMP(s.updated_at) AS scores_unix_ts_in_secs FROM scores s WHERE UNIX_TIMESTAMP(s.updated_at) > :sql_last_value AND s.updated_at < NOW() ORDER BY s.updated_at ASC

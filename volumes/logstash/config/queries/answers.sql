@@ -1,0 +1,1 @@
+SELECT u.*, UNIX_TIMESTAMP(u.updated_at) AS answers_unix_ts_in_secs FROM user_answers u WHERE UNIX_TIMESTAMP(u.updated_at) > :sql_last_value AND u.updated_at < NOW() ORDER BY u.updated_at ASC

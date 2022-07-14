@@ -5,5 +5,14 @@
 #- pipeline.id: from-scratch-pipeline
 #  path.config: "/usr/share/logstash/pipeline/from-scratch.conf"
 
-- pipeline.id: incremental-pipeline
-  path.config: "/usr/share/logstash/pipeline/incremental.conf"
+#- pipeline.id: users-pipeline
+#  path.config: "/usr/share/logstash/pipeline/users.conf"
+#
+#- pipeline.id: scores-pipeline
+#  path.config: "/usr/share/logstash/pipeline/scores.conf"
+
+#- pipeline.id: answers-pipeline
+#  path.config: "/usr/share/logstash/pipeline/answers.conf"
+
+- pipeline.id: apache-filebeat-pipeline
+  path.config: "/usr/share/logstash/pipeline/filebeat.conf"

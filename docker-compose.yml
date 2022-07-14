@@ -85,6 +85,21 @@ services:
       - 8082:80
     volumes:
       - ./apache-www:/var/www
+    #  - ./volumes/filebeat/filebeat.yml:/etc/filebeat/filebeat.yml
+      - ./volumes/log/apache2:/var/log/apache2
+    depends_on:
+      - codev_logstash
+
+  codev_filebeat-oss:
+    image: codev_filebeat-oss
+    build: ./filebeat/
+    container_name: codev_filebeat-oss
+    restart: always
+    volumes:
+      - ./volumes/log/apache2:/var/log/apache2
+    depends_on:
+      - codev_logstash
+      - codev_php8.0-webserver
 
   codev_api-supervisor:
     image: codev_api-supervisor
@@ -155,6 +170,9 @@ services:
       - ./volumes/logstash/pipeline/:/usr/share/logstash/pipeline/
       - ./volumes/logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml
       - ./volumes/logstash/config/queries/:/usr/share/logstash/config/queries/
+      - ./volumes/logstash/config/tracking-files/:/usr/share/logstash/tracking-files/
+    ports:
+      - 5044:5044
 
   # codev_infinitemind:
   #   image: codev_infinitemind
