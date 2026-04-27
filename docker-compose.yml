@@ -1,46 +1,66 @@
 #https://bitbucket.org/antharph/docker-lamp-stack/src/master/
-version: '2'
+#version: '3.8'
 
 services:
-
   codev_mysqldb:
     #mysql latest version 8 has different auth not compatible with phpmyadmin
     #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
-    image: mysql:5.7
+    image: mysql:latest
     container_name: codev_mysqldb
-    ports:
-      - "3306:3306"
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
     volumes:
-      # - $(pwd)/mysql-datadir:/var/lib/mysql
-      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/mysql-datadir:/var/lib/mysql
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/mysql-datadir:/var/lib/mysql
+      #- /Users/anthony-araneta/development/Codev/Codev-Docker/mysql-datadir-anthony:/var/lib/mysql
       # copy first mysqld.cnf from the server and put it your local directory
-      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
-      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+      #- /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
 
-#  codev_mysqldb:
-#    image: mysql:8
-#    container_name: codev_mysqldb
-#    # restart: on-failure
-#    ports:
-#      - 3306:3306
-#    environment:
-#      MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
-#    volumes:
-#      # Dump files for initiating tables
-#      - ./mysql-datadir:/var/lib/mysql
-#      - ./mysql-conf/mysqld.cnf:/etc/mysql/mysql.conf.d/mysqld.cnf
-#      - ./apache-www:/var/www
-#    logging:
-#      driver: "json-file"
-#      options:
-#        max-size: "10k"
-#        max-file: "10"
+  personal_mysqldb:
+    #mysql latest version 8 has different auth not compatible with phpmyadmin
+    #https://stackoverflow.com/questions/49948350/phpmyadmin-on-mysql-8-0
+    image: mysql:latest
+    container_name: personal_mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
+    volumes:
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/mysql-datadir-anthony:/var/lib/mysql
+
+  codev_mysql8db:
+    image: mysql:8.0
+    container_name: codev_mysql8db
+    # PHP 7.0 mysqlnd has no caching_sha2 client plugin; force native password at server level.
+    command: ["mysqld", "--default-authentication-plugin=mysql_native_password"]
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: DEwPVNL4Dn
+    volumes:
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/mysql8-datadir:/var/lib/mysql
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
+
+  redis:
+    image: codev_redis
+    build: /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/redis
+    container_name: codev_redis
+    ports:
+      - "6379:6379"
+    restart: always
+    command:
+      [
+        "redis-server",
+        "/usr/local/etc/redis/redis.conf",
+        "--requirepass",
+        "redis-pass-123",
+      ]
+    volumes:
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/redis-data:/data
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+
 
   codev_phpmyadmin:
-    image: phpmyadmin/phpmyadmin
+    image: phpmyadmin:latest
+    platform: linux/amd64 # This forces the Mac to use Rosetta emulation if ARM isn't available
     container_name: codev_phpmyadmin
     environment:
       - PMA_ARBITRARY=1
@@ -49,138 +69,85 @@ services:
       - PMA_PASSWORD=DEwPVNL4Dn
     restart: always
     ports:
-     - 8080:80
+      - 8080:80
     depends_on:
       - codev_mysqldb
     # volumes:
     #  - /sessions
 
+  codev_phpmyadmin8:
+    image: phpmyadmin:latest
+    platform: linux/amd64
+    container_name: codev_phpmyadmin8
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=codev_mysql8db
+      - PMA_USER=root
+      - PMA_PASSWORD=DEwPVNL4Dn
+    restart: always
+    ports:
+      - "8085:80"
+    depends_on:
+      - codev_mysql8db
+
+  personal_phpmyadmin:
+    image: phpmyadmin:latest
+    platform: linux/amd64 # This forces the Mac to use Rosetta emulation if ARM isn't available
+    container_name: personal_phpmyadmin
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=personal_mysqldb
+      - PMA_USER=root
+      - PMA_PASSWORD=DEwPVNL4Dn
+    restart: always
+    ports:
+      - 8086:80
+    depends_on:
+      - codev_mysqldb
+
+  codev_php8.4-webserver-2:
+    image: codev_php8.4-webserver-2
+    build: /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/php8.4/
+    container_name: codev_php8.4-webserver-2
+    restart: always
+    ports:
+      - 8083:80
+      #reverb
+      - 8081:8081
+    #xdebug      - 9003:9003
+    #      - 6001:6001
+    volumes:
+      - ./apache-www:/var/www
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/php8.4:/apache-conf:ro
+      #        - ./volumes/filebeat/filebeat.yml:/etc/filebeat/filebeat.yml
+      - ./volumes/log/apache2:/var/log/apache2
+    #    depends_on:
+    #      - codev_logstash
+    depends_on:
+      - redis
+    entrypoint: ["sh", "-c", 'set -e; export PATH="/usr/sbin:/usr/bin:/sbin:/bin"; for f in /apache-conf/*.conf; do if [ -f "$$f" ]; then cp -f "$$f" /etc/apache2/sites-available/; a2ensite "$(basename "$$f")" >/dev/null 2>&1 || true; fi; done; exec /usr/sbin/apache2ctl -D FOREGROUND']
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=redis-pass-123
+
   codev_php7.0-webserver:
-    image: codev_php7.0-webserver
-    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php7.0/
+    image: php7.0
+    build: /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/php7.0/
     container_name: codev_php7.0-webserver
     restart: always
     ports:
-     - 80:80
-    volumes:
-      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
-
-  codev_php7.4-webserver:
-    image: codev_php7.4-webserver
-    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php7.4/
-    container_name: codev_php7.4-webserver
-    restart: always
-    ports:
-     - 8081:80
-     #- 8082:443
-    volumes:
-      - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
-
-  codev_php8.0-webserver:
-    image: codev_php8.0-webserver
-    build: /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/php8.0/
-    container_name: codev_php8.0-webserver
-    restart: always
-    ports:
-      - 8082:80
+      - 8084:80
     volumes:
       - ./apache-www:/var/www
-    #  - ./volumes/filebeat/filebeat.yml:/etc/filebeat/filebeat.yml
+      - /Users/anthony-araneta/development/Codev/Codev-Docker/docker-lamp-stack/php7.0:/apache-conf:ro
+      #        - ./volumes/filebeat/filebeat.yml:/etc/filebeat/filebeat.yml
       - ./volumes/log/apache2:/var/log/apache2
+    #    depends_on:
+    #      - codev_logstash
     depends_on:
-      - codev_logstash
-
-  codev_filebeat-oss:
-    image: codev_filebeat-oss
-    build: ./filebeat/
-    container_name: codev_filebeat-oss
-    restart: always
-    volumes:
-      - ./volumes/log/apache2:/var/log/apache2
-    depends_on:
-      - codev_logstash
-      - codev_php8.0-webserver
-
-  codev_api-supervisor:
-    image: codev_api-supervisor
-    build: api-supervisor/
-    container_name: codev_api-supervisor
-    restart: always
-    #privileged: true    
-    volumes:
-      - ./apache-www:/var/www
-
-  codev_elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.2.2
-    container_name: codev_elasticsearch
-    #restart: always
+      - redis
+    entrypoint: ["sh", "-c", 'set -e; export PATH="/usr/sbin:/usr/bin:/sbin:/bin"; for f in /apache-conf/*.conf; do if [ -f "$$f" ]; then cp -f "$$f" /etc/apache2/sites-available/; a2ensite "$(basename "$$f")" >/dev/null 2>&1 || true; fi; done; exec /usr/sbin/apache2ctl -D FOREGROUND']
     environment:
-      - xpack.security.enabled=false
-      - discovery.type=single-node
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    ports:
-      - 9200:9200
-    volumes:
-      - ./volumes/elasticsearch/data:/usr/share/elasticsearch/data
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=redis-pass-123
 
-
-  #kibana requires atleast 4Gig memory
-  codev_kibana:
-    container_name: codev_kibana
-    image: docker.elastic.co/kibana/kibana:8.2.2
-    restart: always
-    environment:
-      - ELASTICSEARCH_HOSTS=http://codev_elasticsearch:9200
-    ports:
-      - 5601:5601
-    depends_on:
-      - codev_elasticsearch
-
-#  codev_logstash:
-#    image: codev_logstash
-#    build: logstash/
-#    container_name: codev_logstash
-#    #restart: always
-#    depends_on:
-#      - codev_mysqldb
-#      - codev_elasticsearch
-#    environment:
-#      - "xpack.security.enabled=false"
-#      - "XPACK_MONITORING_ENABLED=false"
-#    volumes:
-#      - ./volumes/logstash/pipeline/:/usr/share/logstash/pipeline/
-#      - ./volumes/logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml
-#      - ./volumes/logstash/config/queries/:/usr/share/logstash/config/queries/
-
-  codev_logstash:
-    image: codev_logstash
-    build: logstash/
-    container_name: codev_logstash
-    #restart: always
-    depends_on:
-      - codev_mysqldb
-      - codev_elasticsearch
-#    environment:
-#      - "xpack.security.enabled=false"
-#      - "XPACK_MONITORING_ENABLED=false"
-    volumes:
-      - ./volumes/logstash/pipeline/:/usr/share/logstash/pipeline/
-      - ./volumes/logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml
-      - ./volumes/logstash/config/queries/:/usr/share/logstash/config/queries/
-      - ./volumes/logstash/config/tracking-files/:/usr/share/logstash/tracking-files/
-    ports:
-      - 5044:5044
-
-  # codev_infinitemind:
-  #   image: codev_infinitemind
-  #   build: php5.6/
-  #   container_name: codev_infinitemind
-  #   restart: always
-  #   #privileged: true  
-  #   ports:
-  #     - 8083:80
-  #   volumes:
-  #     - /Users/anthonya/Development/Docker/Codev/Codev-Docker/docker-lamp-stack/apache-www:/var/www
